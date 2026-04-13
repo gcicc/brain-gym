@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d1117">
+    <meta name="description" content="Brain Gym: Daily cognitive training with quick 60-second games">
+    <title>Brain Gym</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            color: #e6edf3;
+            overflow-x: hidden;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        /* Main container */
+        #app {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            flex: 1;
+            width: 100%;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Home screen */
+        #homeScreen {
+            padding: 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 10px;
+        }
+
+        .header h1 {
+            font-size: 3.5rem;
+            color: #c4a882;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #8b949e;
+            font-size: 0.95rem;
+        }
+
+        /* Daily score display */
+        .daily-score-box {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .daily-score-box h3 {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+            font-weight: 400;
+        }
+
+        .daily-score-number {
+            font-size: 2.5rem;
+            color: #c4a882;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .score-breakdown {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .score-cat {
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 6px 4px;
+            border-radius: 6px;
+            background: #0d1117;
+            color: #8b949e;
+        }
+
+        .score-cat.math { border-left: 3px solid #4caf50; }
+        .score-cat.focus { border-left: 3px solid #ff9800; }
+        .score-cat.memory { border-left: 3px solid #2196f3; }
+        .score-cat.language { border-left: 3px solid #9c27b0; }
+        .score-cat.pattern { border-left: 3px solid #00bcd4; }
+
+        .score-cat-value {
+            display: block;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: #e6edf3;
+        }
+
+        /* Games grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        @media (min-width: 600px) {
+            .games-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .game-card {
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card:hover {
+            border-color: #c4a882;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(196, 168, 130, 0.1);
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: currentColor;
+        }
+
+        .game-card.math { color: #4caf50; }
+        .game-card.focus { color: #ff9800; }
+        .game-card.memory { color: #2196f3; }
+        .game-card.language { color: #9c27b0; }
+        .game-card.pattern { color: #00bcd4; }
+
+        .game-emoji {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .game-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #e6edf3;
+        }
+
+        .game-description {
+            font-size: 0.8rem;
+            color: #8b949e;
+            margin-bottom: 12px;
+        }
+
+        .game-score {
+            font-size: 0.75rem;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .game-score-value {
+            color: currentColor;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        /* Game screens */
+        .game-screen {
+            padding: 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .timer-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: #c4a882;
+            transition: width 0.1s linear;
+            z-index: 100;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .game-header h2 {
+            font-size: 1.8rem;
+            color: #e6edf3;
+        }
+
+        .timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #c4a882;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #8b949e;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px 10px;
+            transition: color 0.2s;
+        }
+
+        .close-btn:hover {
+            color: #c4a882;
+        }
+
+        /* Speed Math */
+        .math-question {
+            background: #161b22;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .math-question .expression {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #4caf50;
+            margin-bottom: 20px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .math-question .label {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .answer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .answer-btn {
+            background: #161b22;
+            border: 2px solid #30363d;
+            color: #e6edf3;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .answer-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .answer-btn.correct {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+            color: #4caf50;
+        }
+
+        .answer-btn.incorrect {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+        }
+
+        /* Color Word */
+        .color-word-display {
+            background: #161b22;
+            border-radius: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .color-word {
+            font-size: 4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 2px;
+        }
+
+        .color-word .label {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-top: 20px;
+        }
+
+        .color-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .color-btn {
+            padding: 14px;
+            border: 2px solid;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .color-btn.red { border-color: #f44336; color: #f44336; }
+        .color-btn.green { border-color: #4caf50; color: #4caf50; }
+        .color-btn.blue { border-color: #2196f3; color: #2196f3; }
+        .color-btn.yellow { border-color: #ffd54f; color: #ffd54f; }
+
+        .color-btn:hover:not(:disabled) {
+            background: currentColor;
+            color: #0d1117;
+        }
+
+        .color-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Pattern Match */
+        .grid-3x3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #161b22;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            aspect-ratio: 1;
+        }
+
+        .grid-cell {
+            background: #0d1117;
+            border-radius: 8px;
+            border: 2px solid #30363d;
+        }
+
+        .grid-cell.filled {
+            background: #00bcd4;
+            border-color: #00bcd4;
+        }
+
+        .pattern-options {
+            margin-bottom: 20px;
+        }
+
+        .pattern-options h4 {
+            color: #8b949e;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .pattern-option {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+            padding: 12px;
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pattern-option:hover {
+            border-color: #c4a882;
+        }
+
+        .pattern-option.selected {
+            border-color: #00bcd4;
+            background: rgba(0, 188, 212, 0.1);
+        }
+
+        .pattern-cell {
+            aspect-ratio: 1;
+            background: #0d1117;
+            border-radius: 4px;
+            border: 1px solid #30363d;
+        }
+
+        .pattern-cell.filled {
+            background: #00bcd4;
+            border-color: #00bcd4;
+        }
+
+        /* Word Scramble */
+        .scramble-display {
+            background: #161b22;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .scrambled-word {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #9c27b0;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .input-field {
+            background: #0d1117;
+            border: 2px solid #30363d;
+            color: #e6edf3;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+            margin-bottom: 12px;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+            letter-spacing: 1px;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #9c27b0;
+        }
+
+        .input-field.correct {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .input-field.incorrect {
+            border-color: #f44336;
+            background: rgba(244, 67, 54, 0.1);
+        }
+
+        .submit-btn, .next-btn, .continue-btn {
+            background: #c4a882;
+            border: none;
+            color: #0d1117;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            width: 100%;
+        }
+
+        .submit-btn:hover, .next-btn:hover, .continue-btn:hover {
+            background: #d4b892;
+            transform: translateY(-2px);
+        }
+
+        .submit-btn:disabled, .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Sequence Memory */
+        .sequence-display {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .sequence-square {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            border: 2px solid #30363d;
+            background: #161b22;
+            cursor: pointer;
+            transition: all 0.1s;
+            font-size: 0;
+        }
+
+        .sequence-square:hover {
+            border-color: #c4a882;
+        }
+
+        .sequence-square.active {
+            background: currentColor;
+            border-color: currentColor;
+        }
+
+        .sequence-square.red.active { background: #f44336; border-color: #f44336; }
+        .sequence-square.green.active { background: #4caf50; border-color: #4caf50; }
+        .sequence-square.blue.active { background: #2196f3; border-color: #2196f3; }
+        .sequence-square.yellow.active { background: #ffd54f; border-color: #ffd54f; }
+
+        .sequence-info {
+            text-align: center;
+            color: #8b949e;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .sequence-status {
+            font-weight: 600;
+            color: #2196f3;
+        }
+
+        /* Results screen */
+        .results-screen {
+            padding: 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .results-box {
+            text-align: center;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 40px 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .results-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: #e6edf3;
+            margin-bottom: 10px;
+        }
+
+        .results-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #c4a882;
+            margin-bottom: 20px;
+        }
+
+        .results-message {
+            color: #8b949e;
+            font-size: 0.95rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .results-buttons {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+        }
+
+        .btn-secondary {
+            background: #0d1117;
+            border: 2px solid #30363d;
+            color: #e6edf3;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary:hover {
+            border-color: #c4a882;
+            color: #c4a882;
+        }
+
+        /* History screen */
+        #historyScreen {
+            padding: 20px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .history-header h2 {
+            font-size: 1.8rem;
+            color: #e6edf3;
+        }
+
+        .chart-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            height: 200px;
+            margin: 20px 0;
+        }
+
+        .bar {
+            flex: 1;
+            background: #c4a882;
+            border-radius: 4px 4px 0 0;
+            position: relative;
+            min-height: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .bar:hover {
+            background: #d4b892;
+        }
+
+        .bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: #8b949e;
+            white-space: nowrap;
+        }
+
+        .bar-value {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            color: #c4a882;
+            font-weight: 600;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: #8b949e;
+            padding: 40px 20px;
+        }
+
+        /* Onboarding overlay */
+        .onboarding-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .onboarding-overlay.active {
+            display: flex;
+        }
+
+        .onboarding-content {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 16px;
+            padding: 40px 20px;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        .onboarding-content h2 {
+            font-size: 2.5rem;
+            color: #c4a882;
+            margin-bottom: 16px;
+        }
+
+        .onboarding-content p {
+            color: #8b949e;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .onboarding-features {
+            text-align: left;
+            background: #0d1117;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 20px 0;
+            color: #8b949e;
+            font-size: 0.9rem;
+        }
+
+        .onboarding-features li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .onboarding-features li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #c4a882;
+            font-weight: 600;
+        }
+
+        .onboarding-btn {
+            background: #c4a882;
+            border: none;
+            color: #0d1117;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .onboarding-btn:hover {
+            background: #d4b892;
+        }
+
+        /* Bottom nav for home screen */
+        .bottom-nav {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .nav-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #30363d;
+            background: #161b22;
+            color: #8b949e;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            border-color: #c4a882;
+            color: #c4a882;
+        }
+
+        .nav-btn.active {
+            border-color: #c4a882;
+            background: rgba(196, 168, 130, 0.1);
+            color: #c4a882;
+        }
+
+        /* Responsive */
+        @media (max-height: 600px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            .daily-score-number {
+                font-size: 1.8rem;
+            }
+            .game-emoji {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="screen active">
+            <div class="header">
+                <h1>Brain Gym</h1>
+                <p>Daily cognitive training</p>
+            </div>
+
+            <div class="daily-score-box">
+                <h3>Today's Brain Score</h3>
+                <div class="daily-score-number" id="todayScore">0</div>
+                <div class="score-breakdown" id="scoreBreakdown">
+                    <div class="score-cat math">
+                        <div class="score-cat-value" id="scoreMath">0</div>
+                        <div>Math</div>
+                    </div>
+                    <div class="score-cat focus">
+                        <div class="score-cat-value" id="scoreFocus">0</div>
+                        <div>Focus</div>
+                    </div>
+                    <div class="score-cat memory">
+                        <div class="score-cat-value" id="scoreMemory">0</div>
+                        <div>Memory</div>
+                    </div>
+                    <div class="score-cat language">
+                        <div class="score-cat-value" id="scoreLanguage">0</div>
+                        <div>Language</div>
+                    </div>
+                    <div class="score-cat pattern">
+                        <div class="score-cat-value" id="scorePattern">0</div>
+                        <div>Pattern</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="games-grid">
+                <div class="game-card math" id="gameSpeed">
+                    <div class="game-emoji">🧮</div>
+                    <div class="game-title">Speed Math</div>
+                    <div class="game-description">Quick arithmetic problems</div>
+                    <div class="game-score">Best: <span class="game-score-value" id="bestSpeed">0</span></div>
+                </div>
+
+                <div class="game-card focus" id="gameColor">
+                    <div class="game-emoji">🎨</div>
+                    <div class="game-title">Color Word</div>
+                    <div class="game-description">Stroop test challenge</div>
+                    <div class="game-score">Best: <span class="game-score-value" id="bestColor">0</span></div>
+                </div>
+
+                <div class="game-card pattern" id="gamePattern">
+                    <div class="game-emoji">🔷</div>
+                    <div class="game-title">Pattern Match</div>
+                    <div class="game-description">Grid pattern recognition</div>
+                    <div class="game-score">Best: <span class="game-score-value" id="bestPattern">0</span></div>
+                </div>
+
+                <div class="game-card language" id="gameScramble">
+                    <div class="game-emoji">🔤</div>
+                    <div class="game-title">Word Scramble</div>
+                    <div class="game-description">Unscramble hidden words</div>
+                    <div class="game-score">Best: <span class="game-score-value" id="bestScramble">0</span></div>
+                </div>
+
+                <div class="game-card memory" id="gameSequence">
+                    <div class="game-emoji">🟦</div>
+                    <div class="game-title">Sequence Memory</div>
+                    <div class="game-description">Simon-style memory game</div>
+                    <div class="game-score">Best: <span class="game-score-value" id="bestSequence">0</span></div>
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <button class="nav-btn active" data-view="home">Today</button>
+                <button class="nav-btn" data-view="history">History</button>
+            </div>
+        </div>
+
+        <!-- History Screen -->
+        <div id="historyScreen" class="screen">
+            <div class="history-header">
+                <h2>14-Day History</h2>
+                <button class="close-btn" id="closeHistory">✕</button>
+            </div>
+
+            <div class="chart-container">
+                <div id="historyChart" class="bar-chart"></div>
+                <div id="historyEmpty" class="history-empty">No scores yet. Play games to see your history!</div>
+            </div>
+        </div>
+
+        <!-- Speed Math Game -->
+        <div id="mathScreen" class="screen game-screen">
+            <div class="timer-bar" id="timerBar"></div>
+            <div class="game-header">
+                <h2>🧮 Speed Math</h2>
+                <span class="timer" id="mathTimer">60</span>
+                <button class="close-btn" id="closeMath">✕</button>
+            </div>
+
+            <div class="math-question">
+                <div class="expression" id="mathExpression">5 + 3</div>
+                <div class="label">What is the answer?</div>
+            </div>
+
+            <div class="answer-grid" id="mathAnswers"></div>
+        </div>
+
+        <!-- Color Word Game -->
+        <div id="colorScreen" class="screen game-screen">
+            <div class="timer-bar" id="timerBar2"></div>
+            <div class="game-header">
+                <h2>🎨 Color Word</h2>
+                <span class="timer" id="colorTimer">60</span>
+                <button class="close-btn" id="closeColor">✕</button>
+            </div>
+
+            <div class="color-word-display">
+                <div class="color-word" id="colorWord">RED</div>
+                <div class="label">Tap the COLOR, not the word</div>
+            </div>
+
+            <div class="color-buttons" id="colorButtons"></div>
+        </div>
+
+        <!-- Pattern Match Game -->
+        <div id="patternScreen" class="screen game-screen">
+            <div class="timer-bar" id="timerBar3"></div>
+            <div class="game-header">
+                <h2>🔷 Pattern Match</h2>
+                <span class="timer" id="patternTimer">60</span>
+                <button class="close-btn" id="closePattern">✕</button>
+            </div>
+
+            <div style="text-align: center; margin-bottom: 20px; color: #8b949e; font-size: 0.9rem;">
+                Memorize this pattern:
+            </div>
+            <div class="grid-3x3" id="targetPattern"></div>
+
+            <div class="pattern-options">
+                <h4>Choose the matching pattern:</h4>
+                <div class="pattern-grid" id="patternChoices"></div>
+            </div>
+        </div>
+
+        <!-- Word Scramble Game -->
+        <div id="scrambleScreen" class="screen game-screen">
+            <div class="timer-bar" id="timerBar4"></div>
+            <div class="game-header">
+                <h2>🔤 Word Scramble</h2>
+                <span class="timer" id="scrambleTimer">60</span>
+                <button class="close-btn" id="closeScramble">✕</button>
+            </div>
+
+            <div class="scramble-display">
+                <div class="label">Unscramble the word:</div>
+                <div class="scrambled-word" id="scrambledWord">TACA</div>
+            </div>
+
+            <input type="text" class="input-field" id="scrambleInput" placeholder="Type answer" autocomplete="off">
+            <button class="submit-btn" id="scrambleSubmit">Submit</button>
+        </div>
+
+        <!-- Sequence Memory Game -->
+        <div id="sequenceScreen" class="screen game-screen">
+            <div class="timer-bar" id="timerBar5"></div>
+            <div class="game-header">
+                <h2>🟦 Sequence Memory</h2>
+                <span class="timer" id="sequenceTimer">60</span>
+                <button class="close-btn" id="closeSequence">✕</button>
+            </div>
+
+            <div class="sequence-info">
+                <span class="sequence-status" id="sequenceStatus">Watch the sequence...</span>
+            </div>
+
+            <div class="sequence-display" id="sequenceDisplay">
+                <div class="sequence-square red" data-color="red"></div>
+                <div class="sequence-square green" data-color="green"></div>
+                <div class="sequence-square blue" data-color="blue"></div>
+                <div class="sequence-square yellow" data-color="yellow"></div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="resultsScreen" class="screen results-screen">
+            <div class="results-box">
+                <div class="results-emoji" id="resultsEmoji">🎉</div>
+                <div class="results-title" id="resultsTitle">Speed Math</div>
+                <div class="results-score" id="resultsScore">24</div>
+                <div class="results-message" id="resultsMessage">Great job! You're training your mind well.</div>
+                <div class="results-buttons">
+                    <button class="continue-btn" id="resultsPlayAgain">Play Again</button>
+                    <button class="btn-secondary" id="resultsHome">Back Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Overlay -->
+    <div class="onboarding-overlay" id="onboarding">
+        <div class="onboarding-content">
+            <h2>🧠 Welcome!</h2>
+            <p>Train your brain daily with quick 60-second games.</p>
+            <ul class="onboarding-features">
+                <li>5 different cognitive exercises</li>
+                <li>Track your daily Brain Score</li>
+                <li>View 14-day history</li>
+                <li>Works offline as a PWA</li>
+            </ul>
+            <button class="onboarding-btn" id="onboardingStart">Get Started</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== DATA & STORAGE =====
+        const GameTypes = {
+            SPEED: 'speed-math',
+            COLOR: 'color-word',
+            PATTERN: 'pattern-match',
+            SCRAMBLE: 'word-scramble',
+            SEQUENCE: 'sequence-memory'
+        };
+
+        const today = new Date().toISOString().split('T')[0];
+
+        let appState = {
+            currentGame: null,
+            currentScore: 0,
+            timeRemaining: 60,
+            gameActive: false,
+            todayScores: {
+                'speed-math': 0,
+                'color-word': 0,
+                'pattern-match': 0,
+                'word-scramble': 0,
+                'sequence-memory': 0
+            },
+            history: []
+        };
+
+        // ===== STORAGE FUNCTIONS =====
+        function loadData() {
+            const data = localStorage.getItem('brain-gym-data');
+            if (data) {
+                const parsed = JSON.parse(data);
+                if (parsed.date === today) {
+                    appState.todayScores = parsed.todayScores;
+                }
+                appState.history = parsed.history || [];
+            }
+            checkOnboarding();
+        }
+
+        function saveData() {
+            localStorage.setItem('brain-gym-data', JSON.stringify({
+                date: today,
+                todayScores: appState.todayScores,
+                history: appState.history
+            }));
+        }
+
+        function checkOnboarding() {
+            if (!localStorage.getItem('brain-gym-visited')) {
+                showOnboarding();
+            }
+        }
+
+        function showOnboarding() {
+            document.getElementById('onboarding').classList.add('active');
+            document.getElementById('onboardingStart').addEventListener('click', hideOnboarding);
+        }
+
+        function hideOnboarding() {
+            document.getElementById('onboarding').classList.remove('active');
+            localStorage.setItem('brain-gym-visited', 'true');
+        }
+
+        // ===== SCREEN MANAGEMENT =====
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // ===== HOME SCREEN =====
+        function updateHomeDisplay() {
+            const { math, focus, memory, language, pattern } = calculateCategoryScores();
+            const total = math + focus + memory + language + pattern;
+
+            document.getElementById('todayScore').textContent = total;
+            document.getElementById('scoreMath').textContent = math;
+            document.getElementById('scoreFocus').textContent = focus;
+            document.getElementById('scoreMemory').textContent = memory;
+            document.getElementById('scoreLanguage').textContent = language;
+            document.getElementById('scorePattern').textContent = pattern;
+
+            // Update best scores
+            const bestScores = getBestScores();
+            document.getElementById('bestSpeed').textContent = bestScores['speed-math'] || 0;
+            document.getElementById('bestColor').textContent = bestScores['color-word'] || 0;
+            document.getElementById('bestPattern').textContent = bestScores['pattern-match'] || 0;
+            document.getElementById('bestScramble').textContent = bestScores['word-scramble'] || 0;
+            document.getElementById('bestSequence').textContent = bestScores['sequence-memory'] || 0;
+        }
+
+        function calculateCategoryScores() {
+            return {
+                math: appState.todayScores['speed-math'] || 0,
+                focus: appState.todayScores['color-word'] || 0,
+                pattern: appState.todayScores['pattern-match'] || 0,
+                language: appState.todayScores['word-scramble'] || 0,
+                memory: appState.todayScores['sequence-memory'] || 0
+            };
+        }
+
+        function getBestScores() {
+            const best = {};
+            for (const game of Object.values(GameTypes)) {
+                let max = appState.todayScores[game] || 0;
+                appState.history.forEach(day => {
+                    max = Math.max(max, day[game] || 0);
+                });
+                best[game] = max;
+            }
+            return best;
+        }
+
+        // ===== GAME START/END =====
+        function startGame(gameType) {
+            appState.currentGame = gameType;
+            appState.currentScore = 0;
+            appState.timeRemaining = 60;
+            appState.gameActive = true;
+
+            switch(gameType) {
+                case GameTypes.SPEED: startSpeedMath(); break;
+                case GameTypes.COLOR: startColorWord(); break;
+                case GameTypes.PATTERN: startPatternMatch(); break;
+                case GameTypes.SCRAMBLE: startWordScramble(); break;
+                case GameTypes.SEQUENCE: startSequenceMemory(); break;
+            }
+        }
+
+        function endGame() {
+            appState.gameActive = false;
+            appState.todayScores[appState.currentGame] = Math.max(
+                appState.todayScores[appState.currentGame],
+                appState.currentScore
+            );
+            saveData();
+            showResults();
+        }
+
+        function showResults() {
+            const gameNames = {
+                'speed-math': '🧮 Speed Math',
+                'color-word': '🎨 Color Word',
+                'pattern-match': '🔷 Pattern Match',
+                'word-scramble': '🔤 Word Scramble',
+                'sequence-memory': '🟦 Sequence Memory'
+            };
+
+            document.getElementById('resultsTitle').textContent = gameNames[appState.currentGame];
+            document.getElementById('resultsScore').textContent = appState.currentScore;
+
+            const messages = [
+                'Fantastic! Keep training!',
+                'Great effort! You\'re getting better.',
+                'Impressive! Mind boost unlocked.',
+                'Excellent work! Neural pathways strengthened.',
+                'Amazing! Your brain is sharp today.'
+            ];
+            const msg = messages[Math.floor(Math.random() * messages.length)];
+            document.getElementById('resultsMessage').textContent = msg;
+
+            showScreen('resultsScreen');
+        }
+
+        function gameTimer() {
+            if (!appState.gameActive) return;
+
+            appState.timeRemaining--;
+            const timerBars = document.querySelectorAll('.timer-bar');
+            const timers = document.querySelectorAll('.timer');
+
+            timerBars.forEach(bar => {
+                bar.style.width = (appState.timeRemaining / 60) * 100 + '%';
+            });
+            timers.forEach(timer => {
+                timer.textContent = appState.timeRemaining;
+            });
+
+            if (appState.timeRemaining <= 0) {
+                appState.gameActive = false;
+                endGame();
+            } else {
+                setTimeout(gameTimer, 1000);
+            }
+        }
+
+        // ===== SPEED MATH GAME =====
+        function generateMathProblem() {
+            const num1 = Math.floor(Math.random() * 20) + 1;
+            const num2 = Math.floor(Math.random() * 20) + 1;
+            const op = ['+', '-', '*'][Math.floor(Math.random() * 3)];
+
+            let answer;
+            let expression;
+            if (op === '+') {
+                answer = num1 + num2;
+                expression = `${num1} + ${num2}`;
+            } else if (op === '-') {
+                answer = num1 - num2;
+                expression = `${num1} - ${num2}`;
+            } else {
+                answer = num1 * num2;
+                expression = `${num1} × ${num2}`;
+            }
+
+            return { expression, answer };
+        }
+
+        function startSpeedMath() {
+            showScreen('mathScreen');
+            displayMathProblem();
+            gameTimer();
+        }
+
+        function displayMathProblem() {
+            const problem = generateMathProblem();
+            document.getElementById('mathExpression').textContent = problem.expression;
+
+            const answers = [problem.answer];
+            while (answers.length < 4) {
+                const wrong = problem.answer + Math.floor(Math.random() * 20) - 10;
+                if (!answers.includes(wrong) && wrong > 0) answers.push(wrong);
+            }
+            answers.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('mathAnswers');
+            grid.innerHTML = '';
+            answers.forEach(ans => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = ans;
+                btn.onclick = () => checkMathAnswer(ans === problem.answer, btn, problem.answer);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkMathAnswer(correct, btn, answer) {
+            if (!appState.gameActive) return;
+
+            document.querySelectorAll('#mathAnswers .answer-btn').forEach(b => b.disabled = true);
+
+            if (correct) {
+                btn.classList.add('correct');
+                appState.currentScore++;
+                setTimeout(() => {
+                    displayMathProblem();
+                    document.querySelectorAll('#mathAnswers .answer-btn').forEach(b => b.disabled = false);
+                }, 400);
+            } else {
+                btn.classList.add('incorrect');
+                setTimeout(() => {
+                    displayMathProblem();
+                    document.querySelectorAll('#mathAnswers .answer-btn').forEach(b => b.disabled = false);
+                }, 400);
+            }
+        }
+
+        // ===== COLOR WORD GAME =====
+        const colors = ['red', 'green', 'blue', 'yellow'];
+        const colorValues = {
+            red: '#f44336',
+            green: '#4caf50',
+            blue: '#2196f3',
+            yellow: '#ffd54f'
+        };
+
+        function generateColorProblem() {
+            const wordColor = colors[Math.floor(Math.random() * colors.length)];
+            const displayColor = colors[Math.floor(Math.random() * colors.length)];
+            return { wordColor, displayColor };
+        }
+
+        function startColorWord() {
+            showScreen('colorScreen');
+            displayColorProblem();
+            gameTimer();
+        }
+
+        function displayColorProblem() {
+            const problem = generateColorProblem();
+            const word = problem.wordColor.toUpperCase();
+            const colorWord = document.getElementById('colorWord');
+            colorWord.textContent = word;
+            colorWord.style.color = colorValues[problem.displayColor];
+
+            const buttonsContainer = document.getElementById('colorButtons');
+            buttonsContainer.innerHTML = '';
+            colors.forEach(color => {
+                const btn = document.createElement('button');
+                btn.className = `color-btn ${color}`;
+                btn.textContent = color.toUpperCase();
+                btn.onclick = () => checkColorAnswer(color === problem.displayColor, btn);
+                buttonsContainer.appendChild(btn);
+            });
+        }
+
+        function checkColorAnswer(correct, btn) {
+            if (!appState.gameActive) return;
+
+            document.querySelectorAll('.color-btn').forEach(b => b.disabled = true);
+
+            if (correct) {
+                btn.style.borderColor = btn.style.color;
+                btn.style.background = btn.style.color;
+                btn.style.color = '#0d1117';
+                appState.currentScore++;
+                setTimeout(() => {
+                    displayColorProblem();
+                    document.querySelectorAll('.color-btn').forEach(b => b.disabled = false);
+                }, 400);
+            } else {
+                btn.style.borderColor = '#f44336';
+                setTimeout(() => {
+                    displayColorProblem();
+                    document.querySelectorAll('.color-btn').forEach(b => b.disabled = false);
+                }, 400);
+            }
+        }
+
+        // ===== PATTERN MATCH GAME =====
+        function generatePattern() {
+            const pattern = [];
+            for (let i = 0; i < 9; i++) {
+                pattern.push(Math.random() > 0.5);
+            }
+            return pattern;
+        }
+
+        function startPatternMatch() {
+            showScreen('patternScreen');
+            displayPatternProblem();
+            gameTimer();
+        }
+
+        function displayPatternProblem() {
+            const target = generatePattern();
+            const container = document.getElementById('targetPattern');
+            container.innerHTML = '';
+            target.forEach(filled => {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell' + (filled ? ' filled' : '');
+                container.appendChild(cell);
+            });
+
+            // Show for 2 seconds, then hide
+            setTimeout(() => {
+                container.style.opacity = '0.3';
+                displayPatternChoices(target);
+            }, 2000);
+        }
+
+        function displayPatternChoices(target) {
+            const choices = [target];
+            while (choices.length < 4) {
+                const pattern = generatePattern();
+                if (!patternsEqual(pattern, target)) choices.push(pattern);
+            }
+            choices.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('patternChoices');
+            grid.innerHTML = '';
+            choices.forEach((pattern, idx) => {
+                const option = document.createElement('div');
+                option.className = 'pattern-option';
+                pattern.forEach(filled => {
+                    const cell = document.createElement('div');
+                    cell.className = 'pattern-cell' + (filled ? ' filled' : '');
+                    option.appendChild(cell);
+                });
+                option.onclick = () => checkPatternAnswer(patternsEqual(pattern, target), option);
+                grid.appendChild(option);
+            });
+        }
+
+        function patternsEqual(p1, p2) {
+            return p1.every((v, i) => v === p2[i]);
+        }
+
+        function checkPatternAnswer(correct, option) {
+            if (!appState.gameActive) return;
+
+            document.querySelectorAll('.pattern-option').forEach(o => o.style.pointerEvents = 'none');
+
+            if (correct) {
+                option.classList.add('selected');
+                appState.currentScore++;
+                setTimeout(() => {
+                    displayPatternProblem();
+                    document.querySelectorAll('.pattern-option').forEach(o => o.style.pointerEvents = 'auto');
+                }, 600);
+            } else {
+                option.style.borderColor = '#f44336';
+                setTimeout(() => {
+                    displayPatternProblem();
+                    document.querySelectorAll('.pattern-option').forEach(o => o.style.pointerEvents = 'auto');
+                }, 600);
+            }
+        }
+
+        // ===== WORD SCRAMBLE GAME =====
+        const wordList = [
+            'BRAIN', 'THINK', 'FOCUS', 'QUICK', 'SHARP', 'READY', 'LOGIC',
+            'MIND', 'LEARN', 'SMART', 'ALERT', 'PUZZLE', 'SOLVE', 'SKILL'
+        ];
+
+        function getRandomWord() {
+            return wordList[Math.floor(Math.random() * wordList.length)];
+        }
+
+        function scrambleWord(word) {
+            return word.split('').sort(() => Math.random() - 0.5).join('');
+        }
+
+        function startWordScramble() {
+            showScreen('scrambleScreen');
+            displayScrambledWord();
+            gameTimer();
+        }
+
+        function displayScrambledWord() {
+            const word = getRandomWord();
+            const scrambled = scrambleWord(word);
+            document.getElementById('scrambledWord').textContent = scrambled;
+            document.getElementById('scrambleInput').value = '';
+            document.getElementById('scrambleInput').dataset.answer = word;
+            document.getElementById('scrambleInput').className = 'input-field';
+            document.getElementById('scrambleInput').focus();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('scrambleInput');
+            const submit = document.getElementById('scrambleSubmit');
+
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkScrambleAnswer();
+            });
+            submit.addEventListener('click', checkScrambleAnswer);
+        });
+
+        function checkScrambleAnswer() {
+            if (!appState.gameActive) return;
+
+            const input = document.getElementById('scrambleInput');
+            const answer = input.dataset.answer;
+            const userAnswer = input.value.toUpperCase().trim();
+
+            input.disabled = true;
+            document.getElementById('scrambleSubmit').disabled = true;
+
+            if (userAnswer === answer) {
+                input.classList.add('correct');
+                appState.currentScore++;
+                setTimeout(() => {
+                    displayScrambledWord();
+                    input.disabled = false;
+                    document.getElementById('scrambleSubmit').disabled = false;
+                }, 600);
+            } else {
+                input.classList.add('incorrect');
+                setTimeout(() => {
+                    displayScrambledWord();
+                    input.disabled = false;
+                    document.getElementById('scrambleSubmit').disabled = false;
+                }, 600);
+            }
+        }
+
+        // ===== SEQUENCE MEMORY GAME =====
+        let sequenceGame = {
+            sequence: [],
+            userSequence: [],
+            level: 1
+        };
+
+        function startSequenceMemory() {
+            showScreen('sequenceScreen');
+            sequenceGame = { sequence: [], userSequence: [], level: 1 };
+            playSequenceRound();
+            gameTimer();
+        }
+
+        function playSequenceRound() {
+            sequenceGame.sequence.push(colors[Math.floor(Math.random() * colors.length)]);
+            sequenceGame.userSequence = [];
+            updateSequenceStatus();
+            playSequence();
+        }
+
+        function playSequence() {
+            document.querySelectorAll('.sequence-square').forEach(s => s.style.pointerEvents = 'none');
+            let delay = 500;
+            sequenceGame.sequence.forEach((color, idx) => {
+                setTimeout(() => flashSquare(color), delay);
+                delay += 600;
+            });
+            setTimeout(() => {
+                document.querySelectorAll('.sequence-square').forEach(s => s.style.pointerEvents = 'auto');
+                updateSequenceStatus();
+            }, delay);
+        }
+
+        function flashSquare(color) {
+            const square = document.querySelector(`.sequence-square.${color}`);
+            square.classList.add('active');
+            setTimeout(() => square.classList.remove('active'), 300);
+        }
+
+        function updateSequenceStatus() {
+            const remaining = sequenceGame.sequence.length - sequenceGame.userSequence.length;
+            if (remaining > 0) {
+                document.getElementById('sequenceStatus').textContent = `Repeat the sequence (${sequenceGame.userSequence.length + 1}/${sequenceGame.sequence.length})`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.sequence-square').forEach(square => {
+                square.addEventListener('click', () => {
+                    if (!appState.gameActive) return;
+
+                    const color = square.dataset.color;
+                    sequenceGame.userSequence.push(color);
+                    flashSquare(color);
+
+                    if (sequenceGame.userSequence[sequenceGame.userSequence.length - 1] !==
+                        sequenceGame.sequence[sequenceGame.userSequence.length - 1]) {
+                        appState.gameActive = false;
+                        endGame();
+                        return;
+                    }
+
+                    if (sequenceGame.userSequence.length === sequenceGame.sequence.length) {
+                        appState.currentScore++;
+                        setTimeout(playSequenceRound, 800);
+                    }
+                });
+            });
+        });
+
+        // ===== HISTORY SCREEN =====
+        function updateHistoryDisplay() {
+            const chart = document.getElementById('historyChart');
+            const empty = document.getElementById('historyEmpty');
+
+            if (!appState.history || appState.history.length === 0) {
+                chart.style.display = 'none';
+                empty.style.display = 'block';
+                return;
+            }
+
+            chart.style.display = 'flex';
+            empty.style.display = 'none';
+            chart.innerHTML = '';
+
+            const last14 = appState.history.slice(-14);
+            const maxScore = Math.max(...last14.map(d => {
+                const cat = calculateCategoryScores();
+                return (cat.math + cat.focus + cat.memory + cat.language + cat.pattern) || 100;
+            }));
+
+            last14.forEach((day, idx) => {
+                const cat = calculateCategoryScores();
+                const score = (cat.math + cat.focus + cat.memory + cat.language + cat.pattern) || 0;
+                const percentage = (score / (maxScore || 100)) * 100;
+
+                const bar = document.createElement('div');
+                bar.className = 'bar';
+                bar.style.height = percentage + '%';
+
+                const date = new Date(day.date);
+                const label = (date.getMonth() + 1) + '/' + date.getDate();
+
+                bar.innerHTML = `
+                    <div class="bar-value">${score}</div>
+                    <div class="bar-label">${label}</div>
+                `;
+                chart.appendChild(bar);
+            });
+        }
+
+        // ===== EVENT LISTENERS =====
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            updateHomeDisplay();
+            updateHistoryDisplay();
+
+            // Game cards
+            document.getElementById('gameSpeed').addEventListener('click', () => startGame(GameTypes.SPEED));
+            document.getElementById('gameColor').addEventListener('click', () => startGame(GameTypes.COLOR));
+            document.getElementById('gamePattern').addEventListener('click', () => startGame(GameTypes.PATTERN));
+            document.getElementById('gameScramble').addEventListener('click', () => startGame(GameTypes.SCRAMBLE));
+            document.getElementById('gameSequence').addEventListener('click', () => startGame(GameTypes.SEQUENCE));
+
+            // Close buttons
+            document.getElementById('closeMath').addEventListener('click', () => {
+                appState.gameActive = false;
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+            document.getElementById('closeColor').addEventListener('click', () => {
+                appState.gameActive = false;
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+            document.getElementById('closePattern').addEventListener('click', () => {
+                appState.gameActive = false;
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+            document.getElementById('closeScramble').addEventListener('click', () => {
+                appState.gameActive = false;
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+            document.getElementById('closeSequence').addEventListener('click', () => {
+                appState.gameActive = false;
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+
+            // Results buttons
+            document.getElementById('resultsPlayAgain').addEventListener('click', () => {
+                startGame(appState.currentGame);
+            });
+            document.getElementById('resultsHome').addEventListener('click', () => {
+                showScreen('homeScreen');
+                updateHomeDisplay();
+            });
+
+            // History nav
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    e.target.classList.add('active');
+
+                    if (e.target.dataset.view === 'home') {
+                        showScreen('homeScreen');
+                    } else {
+                        showScreen('historyScreen');
+                        updateHistoryDisplay();
+                    }
+                });
+            });
+
+            document.getElementById('closeHistory').addEventListener('click', () => {
+                showScreen('homeScreen');
+                document.querySelector('[data-view="home"]').classList.add('active');
+                document.querySelector('[data-view="history"]').classList.remove('active');
+            });
+
+            // Save history on game end
+            const originalEndGame = endGame;
+            endGame = function() {
+                originalEndGame.call(this);
+                const historyEntry = {
+                    date: today,
+                    ...appState.todayScores
+                };
+                appState.history = appState.history.filter(h => h.date !== today);
+                appState.history.push(historyEntry);
+                saveData();
+                updateHistoryDisplay();
+            };
+        });
+
+        // Service Worker registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        }
+    </script>
+</body>
+</html>
